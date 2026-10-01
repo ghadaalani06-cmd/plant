@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlantPal 🌱</title>
+<style>
+:root{
+  --bg:#f5f8f3;
+  --card:#ffffff;
+  --text:#193021;
+  --muted:#708074;
+  --primary:#4d8b5c;
+  --primary-dark:#356c43;
+  --soft:#e7f1e8;
+  --border:#dce7dd;
+  --danger:#d85c5c;
+  --shadow:0 8px 30px rgba(35,65,42,.08);
+}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+button,
+input,
+textarea,
+select{
+  font:inherit;
+}
+button{
+  cursor:pointer;
+  border:0;
+}
+.app{
+  max-width:1200px;
+  margin:auto;
+  min-height:100vh;
+}
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px 20px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(245,248,243,.94);
+  backdrop-filter:blur(15px);
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:22px;
+  font-weight:800;
+}
+.logo-icon{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:var(--soft);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+}
+.header-actions{
+  display:flex;
+  gap:8px;
+}
+.icon-btn{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  background:var(--card);
+  color:var(--text);
+  box-shadow:var(--shadow);
+}
+/* MAIN */
+main{
+  padding:0 20px 100px;
+}
+.screen{
+  display:none;
+  animation:fade .2s ease;
+}
+.screen.active{
+  display:block;
+}
+@keyframes fade{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.hero{
+  background:linear-gradient(135deg,#4d8b5c,#78a96f);
+  color:white;
+  border-radius:28px;
+  padding:28px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.hero h1{
+  font-size:30px;
+  margin-bottom:7px;
+}
+.hero p{
+  opacity:.9;
+  line-height:1.5;
+}
+.hero-actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+  flex-wrap:wrap;
+}
+.btn{
+  padding:12px 17px;
+  border-radius:13px;
+  font-weight:700;
+  transition:.2s;
+}
+.btn:hover{
+  transform:translateY(-1px);
+}
+.btn-primary{
+  background:var(--primary);
+  color:white;
+}
+.btn-white{
+  background:white;
+  color:#356c43;
+}
+.btn-soft{
+  background:var(--soft);
+  color:var(--primary-dark);
+}
+.btn-danger{
+  background:#fff0f0;
+  color:var(--danger);
+}
+/* STATS */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-bottom:22px;
+}
+.stat{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+}
+.stat-icon{
+  font-size:24px;
+  margin-bottom:8px;
+}
+.stat strong{
+  display:block;
+  font-size:25px;
+}
+.stat span{
+  color:var(--muted);
+  font-size:13px;
+}
+/* SECTIONS */
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:25px 0 13px;
+}
+.section-title h2{
+  font-size:20px;
+}
+.section-title button{
+  background:none;
+  color:var(--primary);
+  font-weight:700;
+}
+/* PLANTS */
+.plant-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.plant-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.plant-image{
+  height:180px;
+  background:linear-gradient(135deg,#dcebdc,#f1f6ef);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:70px;
+  overflow:hidden;
+}
+.plant-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.plant-content{
+  padding:17px;
+}
+.plant-name{
+  font-size:18px;
+  font-weight:800;
+}
+.plant-species{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:3px;
+}
+.plant-meta{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin:13px 0;
+}
+.tag{
+  background:var(--soft);
+  color:var(--primary-dark);
+  padding:6px 9px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+}
+.water-status{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.water-status small{
+  color:var(--muted);
+}
+.water-btn{
+  background:#e5f3f7;
+  color:#26738a;
+  padding:8px 11px;
+  border-radius:10px;
+  font-weight:700;
+}
+/* EMPTY */
+.empty{
+  text-align:center;
+  background:var(--card);
+  border:1px dashed var(--border);
+  padding:45px 20px;
+  border-radius:22px;
+}
+.empty .emoji{
+  font-size:55px;
+  margin-bottom:10px;
+}
+.empty p{
+  color:var(--muted);
+  margin:7px 0 18px;
+}
+/* QUICK ACTIONS */
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.quick{
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:18px;
+  text-align:left;
+  transition:.2s;
+}
+.quick:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow);
+}
+.quick-icon{
+  font-size:27px;
+  margin-bottom:8px;
+}
+.quick strong{
+  display:block;
+}
+.quick span{
+  color:var(--muted);
+  font-size:12px;
+}
+/* FORMS */
+.form-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:22px;
+  max-width:700px;
+  margin:auto;
+  box-shadow:var(--shadow);
+}
+.form-group{
+  margin-bottom:17px;
+}
+.form-group label{
+  display:block;
+  margin-bottom:7px;
+  font-weight:700;
+}
+input,
+textarea,
+select{
+  width:100%;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  padding:13px;
+  border-radius:12px;
+  outline:none;
+}
+input:focus,
+textarea:focus,
+select:focus{
+  border-color:var(--primary);
+}
+textarea{
+  min-height:110px;
+  resize:vertical;
+}
+.form-actions{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  margin-top:20px;
+}
+/* UPLOAD */
+.upload{
+  border:2px dashed var(--border);
+  border-radius:17px;
+  padding:25px;
+  text-align:center;
+  background:var(--bg);
+}
+.upload-preview{
+  max-height:220px;
+  max-width:100%;
+  border-radius:15px;
+  margin-top:12px;
+  display:none;
+}
+/* PAGE TITLE */
+.page-title{
+  margin:10px 0 25px;
+}
+.page-title h1{
+  font-size:29px;
+}
+.page-title p{
+  color:var(--muted);
+  margin-top:5px;
+}
+/* DIAGNOSIS */
+.problem-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+.problem{
+  padding:18px;
+  background:var(--card
