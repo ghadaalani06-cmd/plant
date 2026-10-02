@@ -4,379 +4,2161 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PlantPal 🌱</title>
+
 <style>
 :root{
-  --bg:#f5f8f3;
+  --bg:#f4f8f2;
   --card:#ffffff;
-  --text:#193021;
-  --muted:#708074;
-  --primary:#4d8b5c;
-  --primary-dark:#356c43;
-  --soft:#e7f1e8;
+  --text:#18321f;
+  --muted:#718074;
+  --green:#438957;
+  --green2:#dff0e2;
   --border:#dce7dd;
-  --danger:#d85c5c;
-  --shadow:0 8px 30px rgba(35,65,42,.08);
+  --danger:#c95c52;
+  --shadow:0 8px 28px rgba(30,70,40,.08);
 }
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
+
+*{box-sizing:border-box}
+
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
-  min-height:100vh;
 }
-button,
-input,
-textarea,
-select{
+
+button,input,textarea,select{
   font:inherit;
 }
+
 button{
   cursor:pointer;
   border:0;
 }
+
 .app{
-  max-width:1200px;
+  max-width:1150px;
   margin:auto;
-  min-height:100vh;
+  padding-bottom:90px;
 }
+
 /* HEADER */
-.header{
+
+header{
   display:flex;
   justify-content:space-between;
   align-items:center;
   padding:22px 20px;
-  position:sticky;
-  top:0;
-  z-index:20;
-  background:rgba(245,248,243,.94);
-  backdrop-filter:blur(15px);
 }
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
 .logo{
-  display:flex;
-  align-items:center;
-  gap:10px;
+  width:46px;
+  height:46px;
+  border-radius:15px;
+  background:var(--green);
+  display:grid;
+  place-items:center;
+  font-size:25px;
+}
+
+.brand h1{
+  margin:0;
   font-size:22px;
-  font-weight:800;
 }
-.logo-icon{
-  width:42px;
-  height:42px;
-  border-radius:14px;
-  background:var(--soft);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:24px;
+
+.brand p{
+  margin:3px 0 0;
+  color:var(--muted);
+  font-size:12px;
 }
-.header-actions{
-  display:flex;
-  gap:8px;
-}
+
 .icon-btn{
   width:42px;
   height:42px;
   border-radius:13px;
   background:var(--card);
-  color:var(--text);
-  box-shadow:var(--shadow);
+  border:1px solid var(--border);
 }
-/* MAIN */
+
+/* SCREENS */
+
 main{
-  padding:0 20px 100px;
+  padding:0 20px;
 }
+
 .screen{
   display:none;
-  animation:fade .2s ease;
 }
+
 .screen.active{
   display:block;
 }
-@keyframes fade{
-  from{opacity:0;transform:translateY(5px)}
-  to{opacity:1;transform:translateY(0)}
-}
+
+/* HERO */
+
 .hero{
-  background:linear-gradient(135deg,#4d8b5c,#78a96f);
-  color:white;
-  border-radius:28px;
   padding:28px;
+  border-radius:27px;
+  background:linear-gradient(135deg,#dff0df,#f8fbf5);
+  border:1px solid var(--border);
   margin-bottom:20px;
-  box-shadow:var(--shadow);
 }
-.hero h1{
-  font-size:30px;
-  margin-bottom:7px;
+
+.hero h2{
+  margin:0 0 8px;
+  font-size:29px;
 }
+
 .hero p{
-  opacity:.9;
-  line-height:1.5;
+  color:var(--muted);
+  margin:0 0 18px;
 }
-.hero-actions{
-  display:flex;
-  gap:10px;
-  margin-top:20px;
-  flex-wrap:wrap;
-}
-.btn{
+
+.primary{
+  background:var(--green);
+  color:white;
   padding:12px 17px;
   border-radius:13px;
   font-weight:700;
-  transition:.2s;
 }
-.btn:hover{
-  transform:translateY(-1px);
+
+.secondary{
+  background:var(--green2);
+  color:var(--green);
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:700;
 }
-.btn-primary{
-  background:var(--primary);
-  color:white;
-}
-.btn-white{
-  background:white;
-  color:#356c43;
-}
-.btn-soft{
-  background:var(--soft);
-  color:var(--primary-dark);
-}
-.btn-danger{
-  background:#fff0f0;
-  color:var(--danger);
-}
+
 /* STATS */
+
 .stats{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:12px;
-  margin-bottom:22px;
+  margin-bottom:25px;
 }
+
 .stat{
   background:var(--card);
   border:1px solid var(--border);
-  border-radius:18px;
+  border-radius:19px;
   padding:18px;
 }
-.stat-icon{
-  font-size:24px;
-  margin-bottom:8px;
-}
-.stat strong{
+
+.stat b{
   display:block;
-  font-size:25px;
+  font-size:26px;
 }
+
 .stat span{
   color:var(--muted);
-  font-size:13px;
+  font-size:12px;
 }
+
 /* SECTIONS */
+
 .section-title{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin:25px 0 13px;
+  margin:22px 0 13px;
 }
-.section-title h2{
-  font-size:20px;
+
+.section-title h2,
+.section-title h3{
+  margin:0;
 }
-.section-title button{
-  background:none;
-  color:var(--primary);
-  font-weight:700;
-}
-/* PLANTS */
-.plant-grid{
+
+/* CARDS */
+
+.grid{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:14px;
 }
-.plant-card{
+
+.card{
   background:var(--card);
   border:1px solid var(--border);
-  border-radius:22px;
-  overflow:hidden;
+  border-radius:20px;
+  padding:18px;
   box-shadow:var(--shadow);
 }
-.plant-image{
-  height:180px;
-  background:linear-gradient(135deg,#dcebdc,#f1f6ef);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:70px;
+
+/* PLANTS */
+
+.plants{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:15px;
+}
+
+.plant-card{
+  padding:0;
   overflow:hidden;
 }
-.plant-image img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
+
+.plant-photo{
+  height:155px;
+  background:#e0eee0;
+  display:grid;
+  place-items:center;
+  font-size:65px;
 }
-.plant-content{
-  padding:17px;
+
+.plant-info{
+  padding:16px;
 }
-.plant-name{
-  font-size:18px;
-  font-weight:800;
+
+.plant-info h3{
+  margin:0 0 5px;
 }
-.plant-species{
+
+.plant-info p{
+  margin:4px 0;
   color:var(--muted);
   font-size:13px;
-  margin-top:3px;
 }
-.plant-meta{
+
+.tags{
   display:flex;
-  gap:7px;
   flex-wrap:wrap;
-  margin:13px 0;
+  gap:6px;
+  margin-top:10px;
 }
+
 .tag{
-  background:var(--soft);
-  color:var(--primary-dark);
-  padding:6px 9px;
-  border-radius:9px;
-  font-size:12px;
+  background:var(--green2);
+  color:var(--green);
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
   font-weight:700;
 }
-.water-status{
+
+.actions{
+  display:flex;
+  gap:8px;
+  margin-top:14px;
+}
+
+.actions button{
+  flex:1;
+  padding:9px;
+  border-radius:10px;
+  background:#f0f5f0;
+  color:var(--green);
+  font-weight:700;
+}
+
+/* TOOLS */
+
+.tool{
+  cursor:pointer;
+  transition:.2s;
+}
+
+.tool:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow);
+}
+
+.tool-icon{
+  font-size:34px;
+}
+
+/* FORMS */
+
+.form{
+  display:grid;
+  gap:14px;
+}
+
+.form input,
+.form textarea,
+.form select,
+.search{
+  width:100%;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:white;
+  color:var(--text);
+  outline:none;
+}
+
+.form textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+/* MODALS */
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(20,40,25,.48);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:50;
+}
+
+.modal.open{
+  display:flex;
+}
+
+.modal-box{
+  width:100%;
+  max-width:520px;
+  max-height:90vh;
+  overflow:auto;
+  background:white;
+  border-radius:24px;
+  padding:22px;
+}
+
+.modal-head{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  padding-top:12px;
-  border-top:1px solid var(--border);
+  margin-bottom:18px;
 }
-.water-status small{
-  color:var(--muted);
+
+.modal-head h2{
+  margin:0;
 }
-.water-btn{
-  background:#e5f3f7;
-  color:#26738a;
-  padding:8px 11px;
+
+.close{
+  width:36px;
+  height:36px;
   border-radius:10px;
-  font-weight:700;
+  background:#edf4ed;
 }
+
 /* EMPTY */
+
 .empty{
   text-align:center;
+  padding:40px 20px;
   background:var(--card);
   border:1px dashed var(--border);
-  padding:45px 20px;
-  border-radius:22px;
-}
-.empty .emoji{
-  font-size:55px;
-  margin-bottom:10px;
-}
-.empty p{
+  border-radius:20px;
   color:var(--muted);
-  margin:7px 0 18px;
 }
-/* QUICK ACTIONS */
-.quick-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
+
+/* HEALTH */
+
+.health-result{
+  background:var(--green2);
+  border-radius:15px;
+  padding:16px;
+  margin-top:15px;
 }
-.quick{
-  background:var(--card);
-  border:1px solid var(--border);
-  padding:18px;
-  border-radius:18px;
-  text-align:left;
-  transition:.2s;
+
+/* NAV */
+
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(255,255,255,.96);
+  border-top:1px solid var(--border);
+  z-index:40;
 }
-.quick:hover{
-  transform:translateY(-2px);
-  box-shadow:var(--shadow);
-}
-.quick-icon{
-  font-size:27px;
-  margin-bottom:8px;
-}
-.quick strong{
-  display:block;
-}
-.quick span{
-  color:var(--muted);
-  font-size:12px;
-}
-/* FORMS */
-.form-card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:22px;
-  padding:22px;
+
+.nav-inner{
   max-width:700px;
   margin:auto;
-  box-shadow:var(--shadow);
-}
-.form-group{
-  margin-bottom:17px;
-}
-.form-group label{
-  display:block;
-  margin-bottom:7px;
-  font-weight:700;
-}
-input,
-textarea,
-select{
-  width:100%;
-  border:1px solid var(--border);
-  background:var(--bg);
-  color:var(--text);
-  padding:13px;
-  border-radius:12px;
-  outline:none;
-}
-input:focus,
-textarea:focus,
-select:focus{
-  border-color:var(--primary);
-}
-textarea{
-  min-height:110px;
-  resize:vertical;
-}
-.form-actions{
   display:flex;
-  gap:10px;
-  justify-content:flex-end;
-  margin-top:20px;
+  justify-content:space-around;
+  padding:8px;
 }
-/* UPLOAD */
-.upload{
-  border:2px dashed var(--border);
-  border-radius:17px;
-  padding:25px;
-  text-align:center;
-  background:var(--bg);
-}
-.upload-preview{
-  max-height:220px;
-  max-width:100%;
-  border-radius:15px;
-  margin-top:12px;
-  display:none;
-}
-/* PAGE TITLE */
-.page-title{
-  margin:10px 0 25px;
-}
-.page-title h1{
-  font-size:29px;
-}
-.page-title p{
+
+.nav button{
+  background:none;
   color:var(--muted);
-  margin-top:5px;
+  font-size:11px;
+  padding:4px 12px;
 }
-/* DIAGNOSIS */
-.problem-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:13px;
+
+.nav button.active{
+  color:var(--green);
+  font-weight:800;
 }
-.problem{
-  padding:18px;
-  background:var(--card
+
+.nav span{
+  display:block;
+  font-size:21px;
+  margin-bottom:2px;
+}
+
+/* NOTICE */
+
+.notice{
+  padding:14px;
+  border-radius:14px;
+  background:#fff7dc;
+  color:#705d22;
+  margin-bottom:15px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+  .hero h2{
+    font-size:24px;
+  }
+
+  .stats{
+    grid-template-columns:repeat(3,1fr);
+  }
+
+  .stat{
+    padding:14px 10px;
+  }
+
+  .stat b{
+    font-size:21px;
+  }
+
+  .row{
+    grid-template-columns:1fr;
+  }
+
+  main{
+    padding:0 14px;
+  }
+
+  header{
+    padding:18px 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+  <div class="brand">
+
+    <div class="logo">🌱</div>
+
+    <div>
+      <h1>PlantPal</h1>
+      <p>Your little garden, always with you.</p>
+    </div>
+
+  </div>
+
+  <button class="icon-btn" onclick="openModal('settingsModal')">
+    ⚙️
+  </button>
+
+</header>
+
+
+<main>
+
+<!-- HOME -->
+
+<section id="home" class="screen active">
+
+  <div class="hero">
+
+    <h2>Good morning, plant parent! 🌿</h2>
+
+    <p>
+      Keep your plants happy with a few small actions today.
+    </p>
+
+    <button class="primary" onclick="openAdd()">
+      ＋ Add a plant
+    </button>
+
+  </div>
+
+
+  <div class="stats">
+
+    <div class="stat">
+      <b id="plantCount">0</b>
+      <span>My plants</span>
+    </div>
+
+    <div class="stat">
+      <b id="waterCount">0</b>
+      <span>Need water</span>
+    </div>
+
+    <div class="stat">
+      <b id="healthyCount">0</b>
+      <span>Healthy</span>
+    </div>
+
+  </div>
+
+
+  <div class="section-title">
+
+    <h3>Today's care</h3>
+
+    <button class="secondary"
+      onclick="showScreen('care',this)">
+      View all
+    </button>
+
+  </div>
+
+
+  <div id="todayCare" class="grid"></div>
+
+
+  <div class="section-title">
+
+    <h3>My plants</h3>
+
+    <button class="secondary"
+      onclick="openAdd()">
+      ＋ Add
+    </button>
+
+  </div>
+
+
+  <div id="homePlants" class="plants"></div>
+
+</section>
+
+
+<!-- PLANTS -->
+
+<section id="plants" class="screen">
+
+  <div class="section-title">
+
+    <h2>🌿 My Plants</h2>
+
+    <button class="primary"
+      onclick="openAdd()">
+      ＋ Add plant
+    </button>
+
+  </div>
+
+  <input
+    id="search"
+    class="search"
+    oninput="renderPlants()"
+    placeholder="🔎 Search your plants..."
+  >
+
+  <div id="allPlants" class="plants"></div>
+
+</section>
+
+
+<!-- CARE -->
+
+<section id="care" class="screen">
+
+  <div class="section-title">
+
+    <h2>💧 Care Center</h2>
+
+  </div>
+
+  <div class="notice">
+    Watering schedules are saved automatically on this device.
+  </div>
+
+  <div id="careList" class="grid"></div>
+
+</section>
+
+
+<!-- TOOLS -->
+
+<section id="tools" class="screen">
+
+  <div class="section-title">
+
+    <h2>🧰 Plant Tools</h2>
+
+  </div>
+
+
+  <div class="grid">
+
+
+    <div class="card tool"
+      onclick="openModal('identifyModal')">
+
+      <div class="tool-icon">📷</div>
+
+      <h3>Identify a plant</h3>
+
+      <p>
+        Upload a plant photo and save your identification.
+      </p>
+
+    </div>
+
+
+    <div class="card tool"
+      onclick="openModal('diagnoseModal')">
+
+      <div class="tool-icon">🩺</div>
+
+      <h3>Plant health check</h3>
+
+      <p>
+        Describe common plant symptoms.
+      </p>
+
+    </div>
+
+
+    <div class="card tool"
+      onclick="openModal('libraryModal')">
+
+      <div class="tool-icon">📚</div>
+
+      <h3>Plant library</h3>
+
+      <p>
+        Browse quick plant-care guides.
+      </p>
+
+    </div>
+
+
+    <div class="card tool"
+      onclick="openModal('journalModal')">
+
+      <div class="tool-icon">📖</div>
+
+      <h3>Care journal</h3>
+
+      <p>
+        Keep notes about your plants.
+      </p>
+
+    </div>
+
+
+  </div>
+
+</section>
+
+
+<!-- GARDEN -->
+
+<section id="profile" class="screen">
+
+  <div class="section-title">
+
+    <h2>🌱 My Garden</h2>
+
+  </div>
+
+
+  <div class="card">
+
+    <h3>Garden summary</h3>
+
+    <p id="summary">
+      Start by adding your first plant.
+    </p>
+
+    <button
+      class="primary"
+      onclick="openAdd()">
+
+      ＋ Add plant
+
+    </button>
+
+  </div>
+
+
+  <div class="section-title">
+
+    <h3>Garden tools</h3>
+
+  </div>
+
+
+  <div class="grid">
+
+
+    <div class="card">
+
+      <h3>🔔 Reminders</h3>
+
+      <p>
+        Your watering schedule is tracked inside PlantPal.
+      </p>
+
+      <button
+        class="secondary"
+        onclick="alert('Reminder settings are ready for a future notification API.')">
+
+        Manage reminders
+
+      </button>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>💾 Your data</h3>
+
+      <p>
+        Your plants are stored locally in your browser.
+      </p>
+
+      <button
+        class="secondary"
+        onclick="exportData()">
+
+        Export garden
+
+      </button>
+
+    </div>
+
+
+  </div>
+
+</section>
+
+</main>
+
+</div>
+
+
+<!-- NAVIGATION -->
+
+<nav class="nav">
+
+<div class="nav-inner">
+
+<button class="active"
+onclick="showScreen('home',this)">
+<span>🏠</span>
+Home
+</button>
+
+<button
+onclick="showScreen('plants',this)">
+<span>🌿</span>
+Plants
+</button>
+
+<button
+onclick="showScreen('care',this)">
+<span>💧</span>
+Care
+</button>
+
+<button
+onclick="showScreen('tools',this)">
+<span>🧰</span>
+Tools
+</button>
+
+<button
+onclick="showScreen('profile',this)">
+<span>👤</span>
+Garden
+</button>
+
+</div>
+
+</nav>
+
+
+<!-- ADD PLANT MODAL -->
+
+<div id="addModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>🌱 Add a plant</h2>
+
+<button
+class="close"
+onclick="closeModal('addModal')">
+×
+</button>
+
+</div>
+
+
+<form
+class="form"
+onsubmit="addPlant(event)">
+
+
+<input
+id="plantName"
+required
+placeholder="Plant name e.g. Monstera">
+
+
+<div class="row">
+
+<select id="plantType">
+
+<option>Indoor</option>
+<option>Outdoor</option>
+<option>Succulent</option>
+<option>Herb</option>
+
+</select>
+
+
+<select id="sun">
+
+<option>Bright indirect</option>
+<option>Low light</option>
+<option>Direct sun</option>
+<option>Partial sun</option>
+
+</select>
+
+</div>
+
+
+<div class="row">
+
+<input
+id="waterEvery"
+type="number"
+min="1"
+value="7"
+placeholder="Water every X days">
+
+
+<input
+id="plantEmoji"
+value="🪴"
+maxlength="2"
+placeholder="Emoji">
+
+</div>
+
+
+<textarea
+id="plantNote"
+placeholder="Notes about your plant...">
+</textarea>
+
+
+<button class="primary">
+Add to my garden
+</button>
+
+
+</form>
+
+</div>
+
+</div>
+
+
+<!-- IDENTIFY -->
+
+<div id="identifyModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>📷 Identify a plant</h2>
+
+<button
+class="close"
+onclick="closeModal('identifyModal')">
+×
+</button>
+
+</div>
+
+
+<p>
+Upload a photo and record your identification.
+</p>
+
+
+<input
+type="file"
+accept="image/*"
+id="photoInput">
+
+
+<div id="photoPreview"></div>
+
+
+<input
+id="identifiedName"
+class="search"
+placeholder="Plant name">
+
+
+<button
+class="primary"
+onclick="saveIdentification()">
+
+Save identification
+
+</button>
+
+
+</div>
+
+</div>
+
+
+<!-- DIAGNOSE -->
+
+<div id="diagnoseModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>🩺 Plant health check</h2>
+
+<button
+class="close"
+onclick="closeModal('diagnoseModal')">
+×
+</button>
+
+</div>
+
+
+<select id="symptom"
+class="search">
+
+<option>Yellow leaves</option>
+<option>Brown leaf tips</option>
+<option>Drooping leaves</option>
+<option>White spots</option>
+<option>Slow growth</option>
+
+</select>
+
+
+<button
+class="primary"
+onclick="diagnose()">
+
+Check symptom
+
+</button>
+
+
+<div id="diagnosis"></div>
+
+</div>
+
+</div>
+
+
+<!-- LIBRARY -->
+
+<div id="libraryModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>📚 Plant Library</h2>
+
+<button
+class="close"
+onclick="closeModal('libraryModal')">
+×
+</button>
+
+</div>
+
+<div id="library"></div>
+
+</div>
+
+</div>
+
+
+<!-- JOURNAL -->
+
+<div id="journalModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>📖 Care Journal</h2>
+
+<button
+class="close"
+onclick="closeModal('journalModal')">
+×
+</button>
+
+</div>
+
+
+<select
+id="journalPlant"
+class="search">
+</select>
+
+
+<textarea
+id="journalText"
+class="search"
+placeholder="How is your plant doing today?">
+</textarea>
+
+
+<button
+class="primary"
+onclick="saveJournal()">
+
+Save note
+
+</button>
+
+
+<div id="journalNotes"></div>
+
+</div>
+
+</div>
+
+
+<!-- SETTINGS -->
+
+<div id="settingsModal" class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h2>⚙️ Settings</h2>
+
+<button
+class="close"
+onclick="closeModal('settingsModal')">
+×
+</button>
+
+</div>
+
+
+<p>
+PlantPal stores your garden locally on this device.
+</p>
+
+
+<button
+class="secondary"
+onclick="exportData()">
+
+Export garden data
+
+</button>
+
+
+<br><br>
+
+
+<button
+onclick="resetGarden()"
+style="
+background:#fff0ef;
+color:#c95c52;
+padding:11px 14px;
+border-radius:12px;
+font-weight:700">
+
+Delete all garden data
+
+</button>
+
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   DATA
+========================= */
+
+const STORAGE_KEY = "plantpal_plants";
+
+const JOURNAL_KEY = "plantpal_journal";
+
+let plants =
+JSON.parse(
+localStorage.getItem(STORAGE_KEY) || "[]"
+);
+
+let journal =
+JSON.parse(
+localStorage.getItem(JOURNAL_KEY) || "[]"
+);
+
+
+/* =========================
+   SCREEN NAVIGATION
+========================= */
+
+function showScreen(id,button){
+
+  document
+    .querySelectorAll(".screen")
+    .forEach(screen =>
+      screen.classList.remove("active")
+    );
+
+  document
+    .getElementById(id)
+    .classList.add("active");
+
+  document
+    .querySelectorAll(".nav button")
+    .forEach(btn =>
+      btn.classList.remove("active")
+    );
+
+  if(button){
+    button.classList.add("active");
+  }
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+  renderAll();
+}
+
+
+/* =========================
+   MODALS
+========================= */
+
+function openModal(id){
+
+  document
+    .getElementById(id)
+    .classList.add("open");
+
+  if(id === "libraryModal"){
+    renderLibrary();
+  }
+
+  if(id === "journalModal"){
+    renderJournal();
+  }
+}
+
+
+function closeModal(id){
+
+  document
+    .getElementById(id)
+    .classList.remove("open");
+
+}
+
+
+function openAdd(){
+
+  openModal("addModal");
+
+}
+
+
+/* =========================
+   ADD PLANT
+========================= */
+
+function addPlant(event){
+
+  event.preventDefault();
+
+  const days =
+    Math.max(
+      1,
+      Number(
+        document.getElementById("waterEvery").value
+      ) || 7
+    );
+
+
+  const plant = {
+
+    id:Date.now(),
+
+    name:
+      document
+        .getElementById("plantName")
+        .value
+        .trim(),
+
+    type:
+      document
+        .getElementById("plantType")
+        .value,
+
+    sun:
+      document
+        .getElementById("sun")
+        .value,
+
+    waterEvery:days,
+
+    emoji:
+      document
+        .getElementById("plantEmoji")
+        .value || "🪴",
+
+    note:
+      document
+        .getElementById("plantNote")
+        .value,
+
+    nextWater:
+      Date.now() +
+      days * 24 * 60 * 60 * 1000
+
+  };
+
+
+  plants.push(plant);
+
+  savePlants();
+
+  event.target.reset();
+
+  document
+    .getElementById("plantEmoji")
+    .value = "🪴";
+
+  closeModal("addModal");
+
+  showScreen("plants");
+
+}
+
+
+/* =========================
+   WATERING
+========================= */
+
+function waterPlant(id){
+
+  const plant =
+    plants.find(p => p.id === id);
+
+  if(!plant) return;
+
+
+  plant.nextWater =
+    Date.now() +
+    plant.waterEvery *
+    24 *
+    60 *
+    60 *
+    1000;
+
+
+  savePlants();
+
+
+  alert(
+    `${plant.name} watered! 💧\n\nNext watering: in ${plant.waterEvery} day(s).`
+  );
+
+}
+
+
+/* =========================
+   DELETE
+========================= */
+
+function deletePlant(id){
+
+  const plant =
+    plants.find(p => p.id === id);
+
+  if(!plant) return;
+
+
+  if(
+    confirm(
+      `Remove ${plant.name} from your garden?`
+    )
+  ){
+
+    plants =
+      plants.filter(
+        p => p.id !== id
+      );
+
+    savePlants();
+
+  }
+
+}
+
+
+/* =========================
+   PLANT CARD
+========================= */
+
+function plantCard(plant){
+
+  const needsWater =
+    plant.nextWater <= Date.now();
+
+
+  return `
+
+  <div class="card plant-card">
+
+    <div class="plant-photo">
+      ${plant.emoji}
+    </div>
+
+    <div class="plant-info">
+
+      <h3>
+        ${escapeHTML(plant.name)}
+      </h3>
+
+      <p>
+        ${escapeHTML(plant.type)}
+        ·
+        ${escapeHTML(plant.sun)}
+      </p>
+
+      <div class="tags">
+
+        <span class="tag">
+          ${needsWater ? "💧 Water today" : "💚 Healthy"}
+        </span>
+
+        <span class="tag">
+          Every ${plant.waterEvery}d
+        </span>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          onclick="waterPlant(${plant.id})">
+
+          💧 Water
+
+        </button>
+
+        <button
+          onclick="deletePlant(${plant.id})">
+
+          🗑️ Remove
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  `;
+
+}
+
+
+/* =========================
+   RENDER PLANTS
+========================= */
+
+function renderPlants(){
+
+  const search =
+    (
+      document
+        .getElementById("search")
+        ?.value || ""
+    )
+    .toLowerCase();
+
+
+  const filtered =
+    plants.filter(
+      plant =>
+        plant.name
+          .toLowerCase()
+          .includes(search)
+    );
+
+
+  const container =
+    document.getElementById("allPlants");
+
+
+  if(!container) return;
+
+
+  if(!filtered.length){
+
+    container.innerHTML = `
+
+      <div class="empty">
+
+        🌱
+
+        <br><br>
+
+        ${
+          plants.length
+          ? "No plants match your search."
+          : "Your garden is empty."
+        }
+
+        <br><br>
+
+        <button
+          class="primary"
+          onclick="openAdd()">
+
+          ＋ Add a plant
+
+        </button>
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  container.innerHTML =
+    filtered
+      .map(plantCard)
+      .join("");
+
+}
+
+
+/* =========================
+   RENDER EVERYTHING
+========================= */
+
+function renderAll(){
+
+  const needsWater =
+    plants.filter(
+      p => p.nextWater <= Date.now()
+    );
+
+
+  document
+    .getElementById("plantCount")
+    .textContent =
+    plants.length;
+
+
+  document
+    .getElementById("waterCount")
+    .textContent =
+    needsWater.length;
+
+
+  document
+    .getElementById("healthyCount")
+    .textContent =
+    plants.length -
+    needsWater.length;
+
+
+  document
+    .getElementById("homePlants")
+    .innerHTML =
+    plants.length
+      ? plants
+          .slice(0,4)
+          .map(plantCard)
+          .join("")
+      : `
+
+        <div class="empty">
+
+          🌱
+
+          <br><br>
+
+          Your garden is waiting
+          for its first plant.
+
+          <br><br>
+
+          <button
+            class="primary"
+            onclick="openAdd()">
+
+            ＋ Add your first plant
+
+          </button>
+
+        </div>
+
+      `;
+
+
+  document
+    .getElementById("todayCare")
+    .innerHTML =
+    needsWater.length
+      ? needsWater
+          .map(
+            p => `
+
+            <div class="card">
+
+              <b>
+                💧 ${escapeHTML(p.name)}
+              </b>
+
+              <p>
+                Needs watering today.
+              </p>
+
+              <button
+                class="secondary"
+                onclick="waterPlant(${p.id})">
+
+                Water now
+
+              </button>
+
+            </div>
+
+            `
+          )
+          .join("")
+      : `
+
+        <div class="card">
+
+          <b>
+            ✨ All caught up!
+          </b>
+
+          <p>
+            No plants need watering today.
+          </p>
+
+        </div>
+
+      `;
+
+
+  document
+    .getElementById("careList")
+    .innerHTML =
+    plants.length
+      ? plants
+          .map(
+            p => `
+
+            <div class="card">
+
+              <h3>
+                ${p.emoji}
+                ${escapeHTML(p.name)}
+              </h3>
+
+              <p>
+
+                ${
+                  p.nextWater <= Date.now()
+
+                  ? "💧 Water today"
+
+                  : "💚 Next watering: " +
+                    new Date(
+                      p.nextWater
+                    ).toLocaleDateString()
+
+                }
+
+              </p>
+
+              <button
+                class="primary"
+                onclick="waterPlant(${p.id})">
+
+                💧 Water
+
+              </button>
+
+            </div>
+
+            `
+          )
+          .join("")
+      : `
+
+        <div class="empty">
+
+          Add your first plant
+          to start tracking care.
+
+        </div>
+
+      `;
+
+
+  document
+    .getElementById("summary")
+    .textContent =
+    plants.length
+
+      ? `You have ${plants.length}
+         plant${plants.length === 1 ? "" : "s"}
+         in your garden.
+         ${needsWater.length}
+         need watering today.`
+
+      : "Start by adding your first plant.";
+
+
+  renderPlants();
+
+}
+
+
+/* =========================
+   HEALTH CHECK
+========================= */
+
+function diagnose(){
+
+  const symptom =
+    document
+      .getElementById("symptom")
+      .value;
+
+
+  const advice = {
+
+    "Yellow leaves":
+      "Check soil moisture and drainage. Yellow leaves can happen from overwatering, underwatering, or natural aging.",
+
+    "Brown leaf tips":
+      "Check humidity, watering consistency, and whether the plant is exposed to hot drafts or excessive direct sunlight.",
+
+    "Drooping leaves":
+      "Check the soil before watering. Both very dry soil and waterlogged roots can cause drooping.",
+
+    "White spots":
+      "Inspect closely for pests or mineral residue. If you suspect pests, consider isolating the plant.",
+
+    "Slow growth":
+      "Check light, temperature, nutrients, pot size, and whether slow growth is normal for the plant."
+  };
+
+
+  document
+    .getElementById("diagnosis")
+    .innerHTML = `
+
+      <div class="health-result">
+
+        <b>
+          🌿 ${symptom}
+        </b>
+
+        <p>
+          ${advice[symptom]}
+        </p>
+
+        <small>
+          General plant-care information.
+        </small>
+
+      </div>
+
+    `;
+
+}
+
+
+/* =========================
+   PLANT LIBRARY
+========================= */
+
+function renderLibrary(){
+
+  const plantsLibrary = [
+
+    [
+      "🪴",
+      "Monstera",
+      "Bright indirect light · Water when the top soil begins to dry."
+    ],
+
+    [
+      "🌵",
+      "Aloe Vera",
+      "Bright light · Let soil dry well between watering."
+    ],
+
+    [
+      "🌿",
+      "Pothos",
+      "Low to bright indirect light · Water when partly dry."
+    ],
+
+    [
+      "🌱",
+      "Snake Plant",
+      "Low to bright indirect light · Avoid frequent watering."
+    ],
+
+    [
+      "🌸",
+      "Peace Lily",
+      "Medium indirect light · Keep soil lightly moist, not soggy."
+    ],
+
+    [
+      "🌿",
+      "Basil",
+      "Bright light · Keep soil lightly moist and harvest regularly."
+    ]
+
+  ];
+
+
+  document
+    .getElementById("library")
+    .innerHTML =
+
+    plantsLibrary
+      .map(
+        item => `
+
+        <div
+          class="card"
+          style="margin-bottom:10px">
+
+          <h3>
+            ${item[0]} ${item[1]}
+          </h3>
+
+          <p>
+            ${item[2]}
+          </p>
+
+        </div>
+
+        `
+      )
+      .join("");
+
+}
+
+
+/* =========================
+   JOURNAL
+========================= */
+
+function renderJournal(){
+
+  const select =
+    document
+      .getElementById("journalPlant");
+
+
+  select.innerHTML =
+    plants.length
+
+      ? plants
+          .map(
+            p => `
+
+            <option value="${p.id}">
+              ${escapeHTML(p.name)}
+            </option>
+
+            `
+          )
+          .join("")
+
+      : "<option>No plants yet</option>";
+
+
+  document
+    .getElementById("journalNotes")
+    .innerHTML =
+
+    journal
+      .slice()
+      .reverse()
+      .map(
+        note => `
+
+        <div
+          class="card"
+          style="margin-top:10px">
+
+          <b>
+            ${escapeHTML(note.plant)}
+          </b>
+
+          <small>
+            ·
+            ${new Date(
+              note.date
+            ).toLocaleString()}
+          </small>
+
+          <p>
+            ${escapeHTML(note.text)}
+          </p>
+
+        </div>
+
+        `
+      )
+      .join("");
+
+}
+
+
+function saveJournal(){
+
+  if(!plants.length){
+
+    alert(
+      "Add a plant first."
+    );
+
+    return;
+
+  }
+
+
+  const plant =
+    plants.find(
+      p =>
+        p.id ==
+        document
+          .getElementById("journalPlant")
+          .value
+    );
+
+
+  const text =
+    document
+      .getElementById("journalText")
+      .value
+      .trim();
+
+
+  if(!text){
+
+    alert(
+      "Write a note first."
+    );
+
+    return;
+
+  }
+
+
+  journal.push({
+
+    plant:plant.name,
+
+    text:text,
+
+    date:new Date().toISOString()
+
+  });
+
+
+  localStorage.setItem(
+    JOURNAL_KEY,
+    JSON.stringify(journal)
+  );
+
+
+  document
+    .getElementById("journalText")
+    .value = "";
+
+
+  renderJournal();
+
+}
+
+
+/* =========================
+   PHOTO IDENTIFICATION
+========================= */
+
+document
+  .getElementById("photoInput")
+  .addEventListener(
+    "change",
+    function(event){
+
+      const file =
+        event.target.files[0];
+
+      if(!file) return;
+
+
+      const reader =
+        new FileReader();
+
+
+      reader.onload =
+        function(){
+
+          document
+            .getElementById(
+              "photoPreview"
+            )
+            .innerHTML = `
+
+              <img
+                src="${reader.result}"
+                style="
+                  width:100%;
+                  max-height:250px;
+                  object-fit:cover;
+                  border-radius:15px;
+                  margin:15px 0;
+                "
+              >
+
+            `;
+
+        };
+
+
+      reader.readAsDataURL(file);
+
+    }
+  );
+
+
+function saveIdentification(){
+
+  const name =
+    document
+      .getElementById(
+        "identifiedName"
+      )
+      .value
+      .trim() ||
+    "Unknown plant";
+
+
+  localStorage.setItem(
+    "plantpal_last_identification",
+    name
+  );
+
+
+  alert(
+    `Saved identification: ${name} 🌱`
+  );
+
+
+  closeModal("identifyModal");
+
+}
+
+
+/* =========================
+   EXPORT
+========================= */
+
+function exportData(){
+
+  const data = {
+
+    plants:plants,
+
+    journal:journal,
+
+    exportedAt:
+      new Date().toISOString()
+
+  };
+
+
+  const blob =
+    new Blob(
+      [
+        JSON.stringify(
+          data,
+          null,
+          2
+        )
+      ],
+      {
+        type:"application/json"
+      }
+    );
+
+
+  const url =
+    URL.createObjectURL(blob);
+
+
+  const link =
+    document.createElement("a");
+
+
+  link.href = url;
+
+  link.download =
+    "plantpal-garden.json";
+
+
+  link.click();
+
+
+  URL.revokeObjectURL(url);
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetGarden(){
+
+  if(
+    !confirm(
+      "Delete all garden data?"
+    )
+  ) return;
+
+
+  plants = [];
+
+  journal = [];
+
+
+  localStorage.removeItem(
+    STORAGE_KEY
+  );
+
+  localStorage.removeItem(
+    JOURNAL_KEY
+  );
+
+
+  closeModal(
+    "settingsModal"
+  );
+
+
+  renderAll();
+
+}
+
+
+/* =========================
+   STORAGE
+========================= */
+
+function savePlants(){
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(plants)
+  );
+
+  renderAll();
+
+}
+
+
+/* =========================
+   SECURITY
+========================= */
+
+function escapeHTML(value){
+
+  return String(value)
+    .replace(
+      /[&<>"']/g,
+      character => ({
+
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+
+      })[character]
+    );
+
+}
+
+
+/* =========================
+   START APP
+========================= */
+
+renderAll();
+
+</script>
+
+</body>
+</html>
