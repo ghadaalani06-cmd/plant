@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#438957">
+<meta name="description" content="PlantPal plant care tracker, photo health screening, and care reminders.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="plantpal-icon.svg" type="image/svg+xml">
 <title>PlantPal 🌱</title>
 
 <style>
@@ -498,6 +502,8 @@ main{
   </div>
 
 
+  <div class="notice" id="pwaInstallNotice" style="display:none;margin-bottom:14px">📲 Install PlantPal on your device for an app-like experience. <button class="secondary" id="installPwaButton" onclick="installPlantPal()">Install app</button></div>
+
   <div class="stats">
 
     <div class="stat">
@@ -608,6 +614,13 @@ main{
 
 
   <div class="grid">
+
+
+    <div class="card tool" onclick="openModal('aiAssistantModal'); prepareAIPlantOptions(); loadAIEndpoint();">
+      <div class="tool-icon">✨</div>
+      <h3>Plant AI Care Assistant</h3>
+      <p>Get tailored care suggestions, symptom guidance, and a plan for your garden.</p>
+    </div>
 
 
     <div class="card tool"
@@ -894,7 +907,7 @@ Add to my garden
 <div id="remindersModal" class="modal">
   <div class="modal-box">
     <div class="modal-head"><h2>🔔 Plant care reminders</h2><button class="close" onclick="closeModal('remindersModal')">×</button></div>
-    <p class="muted">Reminders use each plant's own care schedule. Browser notifications require permission and this page to remain open; they are not guaranteed when the browser is closed.</p>
+    <p class="muted">Reminders use each plant's saved watering and feeding schedule. In the installed PWA, notifications can appear while PlantPal is open or resumed. Browsers do not reliably run scheduled jobs while fully closed; dependable closed-app reminders require a push-notification server.</p>
     <div class="card" style="margin-bottom:14px">
       <h3>Browser notifications</h3>
       <p id="notificationStatus">Check notification permission below.</p>
@@ -902,6 +915,35 @@ Add to my garden
       <button class="secondary" onclick="checkReminders(true)">Check care due now</button>
     </div>
     <div id="reminderList"></div>
+  </div>
+</div>
+
+<!-- PLANT AI ASSISTANT -->
+<div id="aiAssistantModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>✨ Plant AI Care Assistant</h2>
+      <button class="close" onclick="closeModal('aiAssistantModal')">×</button>
+    </div>
+    <p class="muted">Take or upload a clear photo and PlantPal will compare visual clues with your saved plant profile, care schedule, notes, and built-in care guides. For true AI vision analysis, connect your own secure backend endpoint below; without one, the app provides an on-device visual screening, not a definitive diagnosis.</p>
+    <label for="aiPlantSelect"><b>Which saved plant should I analyze?</b></label>
+    <select id="aiPlantSelect" class="search"><option value="all">Identify / analyze a plant in my garden</option></select>
+    <label for="aiPhotoInput"><b>Take a picture or upload a photo</b></label>
+    <input id="aiPhotoInput" type="file" accept="image/*" capture="environment" onchange="previewAIPhoto(event)">
+    <div id="aiPhotoPreview" style="margin:10px 0"></div>
+    <button class="primary" type="button" onclick="analyzePlantPhoto()">📷 Analyze photo and saved plant data</button>
+    <p class="muted" style="font-size:12px">Photo analysis runs locally unless an AI endpoint is configured. Photos are not sent anywhere by the local analyzer.</p>
+    <details style="margin:12px 0"><summary><b>Connect a real AI vision endpoint</b></summary><p class="muted">Enter your own backend URL. The backend should accept JSON with imageData, plant, question, garden, and careLibrary fields, and return JSON with an answer string. Never put a secret API key in this HTML file.</p><input id="aiEndpoint" class="search" type="url" placeholder="https://your-domain.com/api/plant-analyze"><button class="secondary" type="button" onclick="saveAIEndpoint()">Save endpoint on this device</button></details>
+    <label for="aiQuestion"><b>What would you like help with?</b></label>
+    <textarea id="aiQuestion" rows="4" placeholder="Example: My monstera has yellow leaves. The soil is still wet after a week."></textarea>
+    <div class="row" style="flex-wrap:wrap;margin:10px 0">
+      <button class="secondary" type="button" onclick="setAIQuestion('My plant has yellow leaves')">🍃 Yellow leaves</button>
+      <button class="secondary" type="button" onclick="setAIQuestion('My plant is drooping')">🥀 Drooping</button>
+      <button class="secondary" type="button" onclick="setAIQuestion('How should I care for this plant?')">🌱 Care plan</button>
+    </div>
+    <button class="primary" type="button" onclick="askPlantAI()">Get care advice ✨</button>
+    <div id="aiAnswer" style="margin-top:16px" aria-live="polite"></div>
+    <div class="notice" style="margin-top:14px">Plant health advice is a starting point, not a diagnosis. Check soil and plant conditions before changing watering or treatment.</div>
   </div>
 </div>
 
@@ -1393,7 +1435,9 @@ function checkReminders(showNotification){
   const dayKey = new Date().toDateString();
   document.getElementById("reminderSummary")?.replaceChildren(document.createTextNode(tasks.length ? `${tasks.length} plant care task(s) due today. Open Manage reminders to review.` : "Your watering and feeding schedules are tracked here."));
   if(showNotification && tasks.length && "Notification" in window && Notification.permission === "granted" && lastReminderCheckDay !== dayKey){
-    new Notification("PlantPal care reminders", {body:tasks.slice(0,4).map(t=>`${t.plant.name}: ${t.type.toLowerCase()} due`).join(" · ")});
+    const notificationOptions = {body:tasks.slice(0,4).map(t=>`${t.plant.name}: ${t.type.toLowerCase()} due`).join(" · "), icon:"plantpal-icon.svg", tag:"plantpal-care-"+dayKey};
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.ready.then(reg=>reg.showNotification("PlantPal care reminders",notificationOptions)).catch(()=>new Notification("PlantPal care reminders",notificationOptions)); }
+    else new Notification("PlantPal care reminders",notificationOptions);
     lastReminderCheckDay = dayKey;
   }
 }
@@ -1771,6 +1815,139 @@ function renderAll(){
 
 }
 
+
+/* =========================
+   PLANT CARE ASSISTANT (LOCAL RULE-BASED MVP)
+========================= */
+/* =========================
+   PHOTO ANALYSIS + OPTIONAL REAL AI BACKEND
+========================= */
+let aiPhotoData = null;
+const AI_ENDPOINT_KEY = "plantpal_ai_endpoint_v1";
+function previewAIPhoto(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){ alert("Please choose an image."); return; }
+  if(file.size > 10*1024*1024){ alert("Please choose an image smaller than 10 MB."); event.target.value=""; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    aiPhotoData = reader.result;
+    const host = document.getElementById("aiPhotoPreview");
+    host.innerHTML = `<img src="${aiPhotoData}" alt="Photo to analyze" style="width:100%;max-height:280px;object-fit:contain;border-radius:14px;border:1px solid var(--border)">`;
+  };
+  reader.readAsDataURL(file);
+}
+function saveAIEndpoint(){
+  const value = (document.getElementById("aiEndpoint").value || "").trim();
+  if(value){ try{ new URL(value); }catch(e){ alert("Enter a valid https:// endpoint URL."); return; } if(!value.startsWith("https://") && !/^(http:\/\/localhost|http:\/\/127\.0\.0\.1)/.test(value)){ alert("For security, use HTTPS except for localhost development."); return; } localStorage.setItem(AI_ENDPOINT_KEY,value); }
+  else localStorage.removeItem(AI_ENDPOINT_KEY);
+  alert(value ? "AI endpoint saved on this device." : "AI endpoint cleared.");
+}
+function loadAIEndpoint(){ const el=document.getElementById("aiEndpoint"); if(el) el.value=localStorage.getItem(AI_ENDPOINT_KEY)||""; }
+function selectedAIPlant(){ const id=document.getElementById("aiPlantSelect")?.value||"all"; return id==="all"?null:plants.find(p=>String(p.id)===String(id))||null; }
+function plantCareContext(plant){
+  const libraryText = [
+    {name:"Monstera",care:"Bright indirect light; water when the top soil begins to dry."},
+    {name:"Aloe Vera",care:"Bright light; let soil dry well between watering."},
+    {name:"Pothos",care:"Low to bright indirect light; water when partly dry."},
+    {name:"Snake Plant",care:"Low to bright indirect light; avoid frequent watering."},
+    {name:"Peace Lily",care:"Medium indirect light; keep soil lightly moist, not soggy."},
+    {name:"Basil",care:"Bright light; keep soil lightly moist and harvest regularly."}
+  ];
+  return { selectedPlant:plant, garden:plants.map(p=>({id:p.id,name:p.name,type:p.type,sun:p.sun,waterEvery:p.waterEvery,fertilizerEvery:p.fertilizerEvery,note:p.note,nextWater:p.nextWater,nextFertilize:p.nextFertilize})), careLibrary:libraryText, journal:journal.slice(-20) };
+}
+function canvasPhotoClues(dataUrl){
+  return new Promise(resolve=>{
+    const img=new Image(); img.onload=()=>{
+      try{
+        const c=document.createElement("canvas"), ctx=c.getContext("2d",{willReadFrequently:true});
+        const w=80,h=Math.max(1,Math.round(80*img.height/img.width)); c.width=w;c.height=Math.min(h,100);
+        ctx.drawImage(img,0,0,c.width,c.height); const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+        let green=0,yellow=0,brown=0,dark=0,total=0;
+        for(let i=0;i<pixels.length;i+=4){const r=pixels[i],g=pixels[i+1],b=pixels[i+2]; if(pixels[i+3]<40)continue;total++; if(g>r*1.12 && g>b*1.05 && g>55)green++; if(r>125 && g>105 && b<105 && r>g*.88)yellow++; if(r>65 && r>g*1.15 && g>b*1.05 && r<180)brown++; if(r<55&&g<65&&b<55)dark++;}
+        resolve({greenPercent:total?Math.round(green/total*100):0,yellowBrownPercent:total?Math.round((yellow+brown)/total*100):0,darkPercent:total?Math.round(dark/total*100):0,imageWidth:img.naturalWidth,imageHeight:img.naturalHeight});
+      }catch(e){resolve(null)}
+    }; img.onerror=()=>resolve(null); img.src=dataUrl;
+  });
+}
+async function analyzePlantPhoto(){
+  const answer=document.getElementById("aiAnswer");
+  if(!aiPhotoData){answer.innerHTML='<div class="health-result">Please take a picture or choose a photo first.</div>';return;}
+  const plant=selectedAIPlant();
+  answer.innerHTML='<div class="health-result">🔎 Checking the photo against your saved plant details…</div>';
+  const context=plantCareContext(plant);
+  const endpoint=localStorage.getItem(AI_ENDPOINT_KEY)||"";
+  if(endpoint){
+    try{
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageData:aiPhotoData,plant:context.selectedPlant,question:document.getElementById("aiQuestion")?.value||"Identify this plant and assess visible health concerns.",garden:context.garden,careLibrary:context.careLibrary,journal:context.journal})});
+      if(!response.ok) throw new Error("AI endpoint returned HTTP "+response.status);
+      const result=await response.json();
+      const text=typeof result.answer==="string"?result.answer:JSON.stringify(result,null,2);
+      answer.innerHTML=`<div class="health-result"><h3>✨ AI photo analysis</h3><p style="white-space:pre-wrap">${escapeHTML(text)}</p><p class="muted">This response came from your configured AI endpoint and used PlantPal's saved context.</p></div>`;
+      return;
+    }catch(e){ answer.innerHTML=`<div class="health-result"><b>Could not reach the AI endpoint.</b><p>${escapeHTML(e.message)}. Showing the local photo screening instead.</p></div>`; }
+  }
+  const clues=await canvasPhotoClues(aiPhotoData);
+  const q=(document.getElementById("aiQuestion")?.value||"").toLowerCase();
+  const advice=[];
+  if(plant){
+    advice.push(`Saved plant profile: ${plant.name} (${plant.type||"type not set"}).`);
+    if(plant.sun) advice.push(`Saved light preference: ${plant.sun}. Compare this with where the plant is currently placed.`);
+    if(plant.waterEvery) advice.push(`Your saved watering interval is every ${plant.waterEvery} day(s); use it as a check reminder and verify soil moisture before watering.`);
+    if(plant.note) advice.push(`Your saved plant note says: ${plant.note}`);
+  } else if(plants.length){ advice.push(`There are ${plants.length} plant profile(s) in your PlantPal garden. Select a plant above to compare this photo with its saved care data.`); }
+  if(clues){
+    advice.push(`Photo color screening: approximately ${clues.greenPercent}% green pixels and ${clues.yellowBrownPercent}% yellow/brown-like pixels in the image. These are rough image-color clues, not a disease or species identification.`);
+    if(clues.yellowBrownPercent>18) advice.push("The photo contains a noticeable amount of yellow/brown-like color. Inspect affected leaves closely and check soil moisture, drainage, light exposure, and pests; normal leaf aging and lighting can also affect this estimate.");
+    else if(clues.greenPercent>20) advice.push("The photo contains visible green areas. This alone does not prove the plant is healthy; inspect leaf texture, stems, undersides, and soil as well.");
+    else advice.push("The photo has limited green color detected. The plant may be outside the frame, poorly lit, or not easily assessed from this image. Try a clear photo of the whole plant and close-ups of affected leaves.");
+  } else advice.push("I could not inspect the image pixels. Try another common image format or a brighter, clearer photo.");
+  if(/yellow|brown|spot|droop|wilt|bug|pest|mold|mould|white/.test(q)) advice.push("You mentioned symptoms in your question. Compare the visible symptoms with both sides of the leaves and stems; isolate the plant if pests are suspected, and avoid applying treatment until the cause is clearer.");
+  advice.push("Local photo screening is not a true AI vision model. To get model-generated identification and diagnosis, configure a secure backend endpoint above; keep API keys on the server, never in this HTML file.");
+  answer.innerHTML=`<div class="health-result"><h3>🌿 Photo screening ${plant?`for ${escapeHTML(plant.name)}`:"and saved garden data"}</h3><ul>${advice.map(x=>`<li style="margin:8px 0">${escapeHTML(x)}</li>`).join("")}</ul><p class="muted"><b>Result:</b> Preliminary clues only, not a confirmed species ID or medical-grade diagnosis.</p></div>`;
+}
+
+function prepareAIPlantOptions(){
+  const select = document.getElementById("aiPlantSelect");
+  if(!select) return;
+  const current = select.value || "all";
+  select.innerHTML = '<option value="all">My garden / general question</option>' +
+    plants.map(p => `<option value="${escapeHTML(String(p.id))}">${escapeHTML(p.name || "My plant")}</option>`).join("");
+  select.value = plants.some(p => String(p.id) === current) ? current : "all";
+}
+
+function setAIQuestion(question){
+  const box = document.getElementById("aiQuestion");
+  if(box) box.value = question;
+}
+
+function askPlantAI(){
+  const question = (document.getElementById("aiQuestion")?.value || "").trim();
+  const selectedId = document.getElementById("aiPlantSelect")?.value || "all";
+  const plant = selectedId === "all" ? null : plants.find(p => String(p.id) === selectedId);
+  const answer = document.getElementById("aiAnswer");
+  if(!question){ answer.innerHTML = '<div class="health-result">Please describe your question or your plant’s symptoms first.</div>'; return; }
+  const q = question.toLowerCase();
+  let title = plant ? `Advice for ${escapeHTML(plant.name)}` : "Your plant-care suggestions";
+  let advice = [];
+  if(/yellow|yellowing|turning yellow/.test(q)) advice.push("Yellow leaves can be caused by overwatering, underwatering, poor drainage, low light, or natural aging. Check the soil a few centimetres down before watering; do not water automatically if it is still wet.");
+  if(/brown|crispy|tip|edges/.test(q)) advice.push("Brown or crispy tips may relate to inconsistent watering, low humidity, mineral buildup, or direct sun. Check light exposure and water quality, and trim only fully dead tissue with clean scissors.");
+  if(/droop|wilt|wilting|sagging/.test(q)) advice.push("Drooping can mean either dry soil or waterlogged roots. Feel the soil first: water thoroughly if dry and let excess drain; if soggy, pause watering and check drainage.");
+  if(/white spot|web|bug|pest|insect|sticky|mealy|fungus|mold|mould/.test(q)) advice.push("Inspect both sides of leaves and the stems. Isolate the plant if pests are suspected, wipe leaves gently, and identify the pest before choosing a treatment. Avoid spraying products in strong sunlight.");
+  if(/water|watering|thirst/.test(q)) advice.push("Use the schedule as a reminder, not an instruction to water blindly. Check the soil and pot drainage each time; light, temperature, pot size, and season change how quickly soil dries.");
+  if(/sun|light|bright|window/.test(q)) advice.push("Match light to the plant type and introduce stronger sunlight gradually to avoid leaf scorch. Rotate the pot occasionally if growth leans toward a window.");
+  if(/fertiliz|feed|nutrient|food/.test(q)) advice.push("Fertilise only during suitable active growth and follow the product label. Avoid feeding a severely stressed or very dry plant, and do not exceed the recommended dose.");
+  if(/care plan|care for|general|help|healthy|grow/.test(q) || advice.length === 0) advice.push("Start with the basics: suitable light, a pot with drainage, watering based on soil moisture, and a quick weekly check for pests. Change one care factor at a time and observe how the plant responds.");
+  if(plant){
+    const waterEvery = Number(plant.waterEvery || plant.wateringEvery || 0);
+    if(waterEvery > 0) advice.push(`Your saved PlantPal schedule is every ${waterEvery} day(s). Treat it as a reminder to check the soil, not an automatic watering rule.`);
+    if(plant.sun) advice.push(`Your saved light setting is “${escapeHTML(plant.sun)}”. Check whether the actual spot matches that preference.`);
+    if(plant.note) advice.push(`Your saved note: “${escapeHTML(plant.note)}”.`);
+  } else if(plants.length){
+    advice.push(`You currently have ${plants.length} saved plant(s). Choose a specific plant above for advice based on its saved care settings.`);
+  }
+  answer.innerHTML = `<div class="health-result"><h3>✨ ${title}</h3><ul>${advice.map(item => `<li style="margin:8px 0">${item}</li>`).join("")}</ul><p class="muted"><b>Confidence:</b> General guidance only. The cause cannot be confirmed from a text description alone.</p></div>`;
+}
 
 /* =========================
    HEALTH CHECK
@@ -2256,6 +2433,12 @@ function escapeHTML(value){
 renderAll();
 checkReminders(false);
 setInterval(() => checkReminders(true), 60000);
+window.addEventListener("focus",()=>checkReminders(true));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminders(true)});
+let deferredPwaInstall=null;
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPwaInstall=event;const n=document.getElementById("pwaInstallNotice");if(n)n.style.display="block";});
+async function installPlantPal(){if(!deferredPwaInstall){alert("On iPhone/iPad, use Share → Add to Home Screen. On Android, open the browser menu and choose Install app / Add to Home screen.");return;}deferredPwaInstall.prompt();await deferredPwaInstall.userChoice;deferredPwaInstall=null;}
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA service worker not registered",err)));}
 
 </script>
 
