@@ -1,0 +1,15 @@
+{
+  "id": "./index.html",
+  "name": "PlantPal — Plant Care",
+  "short_name": "PlantPal",
+  "description": "Track plants, analyze photos, and manage care reminders.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f8f2",
+  "theme_color": "#438957",
+  "icons": [
+    { "src": "plantpal-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
