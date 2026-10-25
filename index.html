@@ -715,17 +715,9 @@ main{
 
       <h3>🔔 Reminders</h3>
 
-      <p>
-        Your watering schedule is tracked inside PlantPal.
-      </p>
+      <p id="reminderSummary">Plant-specific care reminders for watering and feeding.</p>
 
-      <button
-        class="secondary"
-        onclick="alert('Reminder settings are ready for a future notification API.')">
-
-        Manage reminders
-
-      </button>
+      <button class="secondary" onclick="openReminders()">🔔 Manage reminders</button>
 
     </div>
 
@@ -807,7 +799,7 @@ Garden
 
 <div class="modal-head">
 
-<h2>🌱 Add a plant</h2>
+<h2 id="plantModalTitle">🌱 Add a plant</h2>
 
 <button
 class="close"
@@ -876,6 +868,10 @@ placeholder="Emoji">
 <input id="plantPhoto" type="file" accept="image/*" onchange="previewAddPhoto(event)">
 <div id="addPhotoPreview"></div>
 
+<label for="fertilizerEvery"><b>Fertilizer / plant food reminder</b></label>
+<input id="fertilizerEvery" type="number" min="0" value="30" placeholder="Repeat every X days (0 disables)">
+<p class="muted">Set this based on your plant's needs and the fertilizer label. Use 0 to turn it off.</p>
+
 <textarea
 id="plantNote"
 placeholder="Notes about your plant...">
@@ -893,6 +889,21 @@ Add to my garden
 
 </div>
 
+
+<!-- CARE REMINDERS -->
+<div id="remindersModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>🔔 Plant care reminders</h2><button class="close" onclick="closeModal('remindersModal')">×</button></div>
+    <p class="muted">Reminders use each plant's own care schedule. Browser notifications require permission and this page to remain open; they are not guaranteed when the browser is closed.</p>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Browser notifications</h3>
+      <p id="notificationStatus">Check notification permission below.</p>
+      <button class="primary" onclick="enableNotifications()">Enable notifications</button>
+      <button class="secondary" onclick="checkReminders(true)">Check care due now</button>
+    </div>
+    <div id="reminderList"></div>
+  </div>
+</div>
 
 <!-- IDENTIFY -->
 
@@ -1207,10 +1218,47 @@ function closeModal(id){
 }
 
 
+let editingPlantId = null;
+let editingPlantPhoto = null;
+
 function openAdd(){
-
+  editingPlantId = null;
+  editingPlantPhoto = null;
+  window.addPlantPhotoData = null;
+  document.getElementById("plantModalTitle").textContent = "🌱 Add a plant";
+  document.querySelector("#addModal form button").textContent = "Add to my garden";
+  document.getElementById("plantName").value = "";
+  document.getElementById("plantType").value = "Indoor";
+  document.getElementById("sun").value = "Bright indirect";
+  document.getElementById("waterEvery").value = 7;
+  document.getElementById("fertilizerEvery").value = 30;
+  document.getElementById("plantEmoji").value = "🪴";
+  document.getElementById("plantNote").value = "";
+  document.getElementById("plantPhoto").value = "";
+  document.getElementById("addPhotoPreview").innerHTML = "";
   openModal("addModal");
+}
 
+function editPlant(id){
+  const plant = plants.find(p => p.id === id);
+  if(!plant) return;
+  editingPlantId = id;
+  editingPlantPhoto = plant.photo || null;
+  window.addPlantPhotoData = null;
+  document.getElementById("plantModalTitle").textContent = "✏️ Edit plant";
+  document.querySelector("#addModal form button").textContent = "Save changes";
+  document.getElementById("plantName").value = plant.name || "";
+  document.getElementById("plantType").value = plant.type || "Indoor";
+  document.getElementById("sun").value = plant.sun || "Bright indirect";
+  document.getElementById("waterEvery").value = plant.waterEvery || 7;
+  document.getElementById("fertilizerEvery").value = plant.fertilizerEvery ?? 30;
+  document.getElementById("plantEmoji").value = plant.emoji || "🪴";
+  document.getElementById("plantNote").value = plant.note || "";
+  document.getElementById("plantPhoto").value = "";
+  document.getElementById("addPhotoPreview").innerHTML = plant.photo
+    ? `<img src="${plant.photo}" alt="Current plant photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px"><p>Choose another photo to replace this one.</p>`
+    : "<p>No photo saved. You can add one now.</p>";
+  openModal("addModal");
 }
 
 
@@ -1219,74 +1267,43 @@ function openAdd(){
 ========================= */
 
 function addPlant(event){
-
   event.preventDefault();
-
-  const days =
-    Math.max(
-      1,
-      Number(
-        document.getElementById("waterEvery").value
-      ) || 7
-    );
-
-
-  const plant = {
-
-    id:Date.now(),
-
-    name:
-      document
-        .getElementById("plantName")
-        .value
-        .trim(),
-
-    type:
-      document
-        .getElementById("plantType")
-        .value,
-
-    sun:
-      document
-        .getElementById("sun")
-        .value,
-
-    waterEvery:days,
-
-    emoji:
-      document
-        .getElementById("plantEmoji")
-        .value || "🪴",
-
-    note:
-      document
-        .getElementById("plantNote")
-        .value,
-
-    photo: window.addPlantPhotoData || null,
-    nextWater:
-      Date.now() +
-      days * 24 * 60 * 60 * 1000
-
+  const days = Math.max(1, Number(document.getElementById("waterEvery").value) || 7);
+  const fields = {
+    name: document.getElementById("plantName").value.trim(),
+    type: document.getElementById("plantType").value,
+    sun: document.getElementById("sun").value,
+    waterEvery: days,
+    fertilizerEvery: Math.max(0, Number(document.getElementById("fertilizerEvery").value) || 0),
+    emoji: document.getElementById("plantEmoji").value || "🪴",
+    note: document.getElementById("plantNote").value,
+    photo: window.addPlantPhotoData || editingPlantPhoto || null
   };
 
-
-  plants.push(plant);
+  if(editingPlantId !== null){
+    const plant = plants.find(p => p.id === editingPlantId);
+    if(!plant) return;
+    const intervalChanged = Number(plant.waterEvery || 7) !== days;
+    Object.assign(plant, fields);
+    if(intervalChanged) plant.nextWater = Date.now() + days * 24 * 60 * 60 * 1000;
+    const oldFeedInterval = Number(plant.fertilizerEvery || 0);
+    if(oldFeedInterval !== fields.fertilizerEvery) {
+      plant.nextFertilize = fields.fertilizerEvery > 0 ? Date.now() + fields.fertilizerEvery * 86400000 : null;
+    }
+  } else {
+    plants.push({ id: Date.now(), ...fields, nextWater: Date.now() + days * 86400000, nextFertilize: fields.fertilizerEvery > 0 ? Date.now() + fields.fertilizerEvery * 86400000 : null });
+  }
 
   savePlants();
-
   event.target.reset();
+  editingPlantId = null;
+  editingPlantPhoto = null;
   window.addPlantPhotoData = null;
   document.getElementById("addPhotoPreview").innerHTML = "";
-
-  document
-    .getElementById("plantEmoji")
-    .value = "🪴";
-
+  document.getElementById("plantEmoji").value = "🪴";
+  document.getElementById("plantModalTitle").textContent = "🌱 Add a plant";
   closeModal("addModal");
-
   showScreen("plants");
-
 }
 
 
@@ -1312,7 +1329,7 @@ function waterPlant(id){
 
 
   savePlants();
-
+  checkReminders(false);
 
   alert(
     `${plant.name} watered! 💧\n\nNext watering: in ${plant.waterEvery} day(s).`
@@ -1320,6 +1337,75 @@ function waterPlant(id){
 
 }
 
+
+/* =========================
+   PLANT CARE REMINDERS
+========================= */
+
+const REMINDER_SETTINGS_KEY = "plantpal_reminder_settings_v1";
+let lastReminderCheckDay = "";
+
+function openReminders(){
+  renderReminderList();
+  const status = document.getElementById("notificationStatus");
+  if(!("Notification" in window)) status.textContent = "This browser does not support notifications. You can still see due care tasks here.";
+  else status.textContent = "Notification permission: " + Notification.permission;
+  openModal("remindersModal");
+}
+
+async function enableNotifications(){
+  if(!("Notification" in window)){ alert("This browser does not support notifications. Use the in-app care list instead."); return; }
+  if(!window.isSecureContext && location.hostname !== "localhost"){ alert("Browser notifications generally require HTTPS. Open PlantPal on its secure website, then try again."); return; }
+  try{
+    const permission = await Notification.requestPermission();
+    document.getElementById("notificationStatus").textContent = "Notification permission: " + permission;
+    if(permission === "granted"){ checkReminders(true); alert("Notifications enabled. Keep PlantPal open to receive scheduled checks."); }
+    else alert("Notifications were not enabled. You can still check your care tasks in PlantPal.");
+  }catch(e){ alert("Could not request notification permission in this browser."); }
+}
+
+function dueCareTasks(){
+  const now = Date.now();
+  const tasks = [];
+  plants.forEach(p => {
+    if(Number(p.nextWater || 0) <= now) tasks.push({plant:p, type:"Water", due:p.nextWater || now, icon:"💧"});
+    if(Number(p.fertilizerEvery || 0) > 0 && Number(p.nextFertilize || 0) <= now) tasks.push({plant:p, type:"Feed", due:p.nextFertilize || now, icon:"🌿"});
+  });
+  return tasks;
+}
+
+function renderReminderList(){
+  const host = document.getElementById("reminderList");
+  if(!host) return;
+  const tasks = dueCareTasks();
+  const upcoming = plants.flatMap(p => [
+    {plant:p,type:"Water",due:Number(p.nextWater || 0),icon:"💧"},
+    ...(Number(p.fertilizerEvery || 0)>0 ? [{plant:p,type:"Feed",due:Number(p.nextFertilize || 0),icon:"🌿"}] : [])
+  ]).filter(t => t.due > Date.now()).sort((a,b)=>a.due-b.due).slice(0,12);
+  const taskHTML = tasks.length ? `<h3>Needs attention</h3>${tasks.map(t=>`<div class="card" style="margin-bottom:8px"><b>${t.icon} ${escapeHTML(t.plant.name)} — ${t.type} due</b><p>Scheduled: ${new Date(t.due).toLocaleDateString()}</p>${t.type === "Water" ? `<button class="primary" onclick="waterPlant(${t.plant.id});renderReminderList()">Mark watered</button>` : `<button class="primary" onclick="feedPlant(${t.plant.id});renderReminderList()">Mark fed</button>`}</div>`).join("")}` : `<p>🌱 Nothing is due right now.</p>`;
+  const upcomingHTML = upcoming.length ? `<h3>Coming up</h3>${upcoming.map(t=>`<p>${t.icon} <b>${escapeHTML(t.plant.name)}</b> — ${t.type}: ${new Date(t.due).toLocaleDateString()}</p>`).join("")}` : "";
+  host.innerHTML = taskHTML + upcomingHTML;
+}
+
+function checkReminders(showNotification){
+  renderReminderList();
+  const tasks = dueCareTasks();
+  const dayKey = new Date().toDateString();
+  document.getElementById("reminderSummary")?.replaceChildren(document.createTextNode(tasks.length ? `${tasks.length} plant care task(s) due today. Open Manage reminders to review.` : "Your watering and feeding schedules are tracked here."));
+  if(showNotification && tasks.length && "Notification" in window && Notification.permission === "granted" && lastReminderCheckDay !== dayKey){
+    new Notification("PlantPal care reminders", {body:tasks.slice(0,4).map(t=>`${t.plant.name}: ${t.type.toLowerCase()} due`).join(" · ")});
+    lastReminderCheckDay = dayKey;
+  }
+}
+
+function feedPlant(id){
+  const plant = plants.find(p=>p.id===id);
+  if(!plant || !(Number(plant.fertilizerEvery)>0)) return;
+  plant.nextFertilize = Date.now() + Number(plant.fertilizerEvery)*86400000;
+  savePlants();
+  renderReminderList();
+  alert(`${plant.name} marked as fed. Next reminder in ${plant.fertilizerEvery} day(s). Follow the product label and plant-specific guidance.`);
+}
 
 /* =========================
    DELETE
@@ -1366,7 +1452,7 @@ function plantCard(plant){
   <div class="card plant-card">
 
     <div class="plant-photo">
-      ${plant.emoji}
+      ${plant.photo ? `<img src="${plant.photo}" alt="${escapeHTML(plant.name)}" style="width:100%;height:100%;object-fit:cover">` : plant.emoji}
     </div>
 
     <div class="plant-info">
@@ -1392,6 +1478,7 @@ function plantCard(plant){
         </span>
 
       </div>
+      ${plant.fertilizerEvery > 0 ? `<p class="muted">🌿 Feed: ${plant.nextFertilize && plant.nextFertilize <= Date.now() ? "due now" : "every " + plant.fertilizerEvery + " days"}</p>` : ""}
 
       <div class="actions">
 
@@ -1401,6 +1488,9 @@ function plantCard(plant){
           💧 Water
 
         </button>
+
+        ${plant.fertilizerEvery > 0 ? `<button onclick="feedPlant(${plant.id})">🌿 Fed</button>` : ""}
+        <button onclick="editPlant(${plant.id})">✏️ Edit</button>
 
         <button
           onclick="deletePlant(${plant.id})">
@@ -2164,6 +2254,8 @@ function escapeHTML(value){
 ========================= */
 
 renderAll();
+checkReminders(false);
+setInterval(() => checkReminders(true), 60000);
 
 </script>
 
