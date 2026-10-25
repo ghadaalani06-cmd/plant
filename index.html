@@ -872,6 +872,10 @@ placeholder="Emoji">
 </div>
 
 
+<label for="plantPhoto"><b>Plant picture (optional)</b></label>
+<input id="plantPhoto" type="file" accept="image/*" onchange="previewAddPhoto(event)">
+<div id="addPhotoPreview"></div>
+
 <textarea
 id="plantNote"
 placeholder="Notes about your plant...">
@@ -1259,6 +1263,7 @@ function addPlant(event){
         .getElementById("plantNote")
         .value,
 
+    photo: window.addPlantPhotoData || null,
     nextWater:
       Date.now() +
       days * 24 * 60 * 60 * 1000
@@ -1271,6 +1276,8 @@ function addPlant(event){
   savePlants();
 
   event.target.reset();
+  window.addPlantPhotoData = null;
+  document.getElementById("addPhotoPreview").innerHTML = "";
 
   document
     .getElementById("plantEmoji")
@@ -1946,6 +1953,20 @@ function saveJournal(){
    PHOTO IDENTIFICATION
 ========================= */
 
+function previewAddPhoto(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")) { alert("Please choose an image file."); return; }
+  if(file.size > 8 * 1024 * 1024) { alert("Please choose an image under 8 MB."); event.target.value=""; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    window.addPlantPhotoData = reader.result;
+    document.getElementById("addPhotoPreview").innerHTML =
+      `<img src="${reader.result}" alt="Plant preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px">`;
+  };
+  reader.readAsDataURL(file);
+}
+
 document
   .getElementById("photoInput")
   .addEventListener(
@@ -1965,24 +1986,11 @@ document
       reader.onload =
         function(){
 
-          document
-            .getElementById(
-              "photoPreview"
-            )
-            .innerHTML = `
-
-              <img
-                src="${reader.result}"
-                style="
-                  width:100%;
-                  max-height:250px;
-                  object-fit:cover;
-                  border-radius:15px;
-                  margin:15px 0;
-                "
-              >
-
-            `;
+          window.identifyPhotoData = reader.result;
+          document.getElementById("photoPreview").innerHTML = `
+            <img src="${reader.result}" alt="Plant photo preview"
+              style="width:100%;max-height:250px;object-fit:cover;border-radius:15px;margin:15px 0">
+          `;
 
         };
 
@@ -1994,30 +2002,29 @@ document
 
 
 function saveIdentification(){
-
-  const name =
-    document
-      .getElementById(
-        "identifiedName"
-      )
-      .value
-      .trim() ||
-    "Unknown plant";
-
-
-  localStorage.setItem(
-    "plantpal_last_identification",
-    name
-  );
-
-
-  alert(
-    `Saved identification: ${name} 🌱`
-  );
-
-
+  const name = document.getElementById("identifiedName").value.trim() || "Unknown plant";
+  const photo = window.identifyPhotoData || null;
+  const plant = {
+    id: Date.now(),
+    name,
+    type: "Indoor",
+    sun: "Bright indirect",
+    waterEvery: 7,
+    emoji: "🪴",
+    note: "Added from plant photo identification.",
+    photo,
+    nextWater: Date.now() + 7 * 24 * 60 * 60 * 1000
+  };
+  plants.push(plant);
+  savePlants();
+  localStorage.setItem("plantpal_last_identification", name);
+  window.identifyPhotoData = null;
+  document.getElementById("photoPreview").innerHTML = "";
+  document.getElementById("photoInput").value = "";
+  document.getElementById("identifiedName").value = "";
   closeModal("identifyModal");
-
+  showScreen("plants");
+  alert(`Saved ${name} to your PlantPal garden database on this device 🌱`);
 }
 
 
